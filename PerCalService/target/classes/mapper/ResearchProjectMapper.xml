@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.star.percalservice.mapper.ResearchProjectMapper">
+
+    <select id="list" resultType="com.star.percalservice.model.entity.ResearchProject">
+        SELECT rp.*
+        FROM research_project rp
+        WHERE EXISTS (
+        SELECT 1
+        FROM teacher t
+        JOIN user u ON t.user_id = u.id
+        WHERE t.id = rp.teacher_id
+        <if test="dto.teacherName != null and dto.teacherName != ''">
+            AND u.real_name LIKE CONCAT('%', #{dto.teacherName}, '%')
+        </if>
+        <if test="dto.department != null and dto.department != ''">
+            AND t.department LIKE CONCAT('%', #{dto.department}, '%')
+        </if>
+        )
+        <if test="dto.name != null and dto.name != ''">
+            AND rp.name LIKE CONCAT('%', #{dto.name}, '%')
+        </if>
+        <if test="dto.type != null and dto.type != ''">
+            AND rp.type = #{dto.type}
+        </if>
+        <if test="dto.fundingMin != null">
+            AND rp.funding >= #{dto.fundingMin}
+        </if>
+        <if test="dto.fundingMax != null">
+            AND rp.funding &lt;= #{dto.fundingMax}
+        </if>
+        <if test="dto.status != null and dto.status != ''">
+            AND rp.status = #{dto.status}
+        </if>
+        ORDER BY rp.id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.star.percalservice.mapper.PaperMapper">
+
+    <select id="list"
+            parameterType="com.star.percalservice.model.dto.PaperDTO"
+            resultType="com.star.percalservice.model.entity.Paper">
+        SELECT p.* FROM paper p
+        <where>
+            <!-- 教师姓名过滤 -->
+            <if test="dto.teacherName != null and dto.teacherName != ''">
+                AND EXISTS (
+                SELECT 1
+                FROM teacher t
+                JOIN user u ON t.user_id = u.id
+                WHERE t.id = p.teacher_id
+                AND u.real_name LIKE CONCAT('%', #{dto.teacherName}, '%')
+                )
+            </if>
+            <!-- 论文标题过滤 -->
+            <if test="dto.title != null and dto.title != ''">
+                AND p.title LIKE CONCAT('%', #{dto.title}, '%')
+            </if>
+            <!-- 状态过滤 -->
+            <if test="dto.status != null and dto.status != ''">
+                AND p.status = #{dto.status}
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </select>
+
+</mapper>
